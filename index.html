@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>ระบบเข้าสู่ระบบและสมัครสมาชิก</title>
+<style>
+  body {
+    font-family: Tahoma, sans-serif;
+    background-color: #f0f2f5;
+    padding-top: 50px;
+  }
+
+  /* กล่องตรงกลางหน้าจอ */
+  .box {
+    background-color: white;
+    width: 350px;
+    margin: 0 auto;
+    padding: 25px;
+    border: 1px solid #ccc;
+    border-radius: 10px;
+  }
+
+  h2 {
+    margin-top: 0;
+    text-align: center;
+  }
+
+  label {
+    display: block;
+    margin-top: 12px;
+    margin-bottom: 5px;
+    font-weight: bold;
+    font-size: 14px;
+  }
+
+  input {
+    width: 100%;
+    padding: 8px;
+    box-sizing: border-box;
+    border: 1px solid #aaa;
+    border-radius: 5px;
+  }
+
+  button {
+    width: 100%;
+    padding: 10px;
+    margin-top: 15px;
+    background-color: #4f46e5;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    font-size: 16px;
+    cursor: pointer;
+  }
+
+  button:hover {
+    background-color: #3730a3;
+  }
+
+  .link-btn {
+    background: none;
+    color: #4f46e5;
+    text-decoration: underline;
+    font-size: 14px;
+    margin-top: 10px;
+  }
+
+  .link-btn:hover {
+    background: none;
+    color: #3730a3;
+  }
+
+  /* คลาสสำหรับซ่อนหน้าต่างๆ */
+  .hide {
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+  <!-- 1. หน้าเข้าสู่ระบบ -->
+  <div id="login-page" class="box">
+    <h2>เข้าสู่ระบบ</h2>
+    
+    <label>ชื่อผู้ใช้ หรือ อีเมล</label>
+    <input type="text" id="login-user" placeholder="กรอกชื่อผู้ใช้หรืออีเมล">
+
+    <label>รหัสผ่าน</label>
+    <input type="password" id="login-pass" placeholder="กรอกรหัสผ่าน">
+    <input type="checkbox" style="width: auto;" onclick="togglePass('login-pass')"> แสดงรหัสผ่าน
+
+    <button onclick="login()">เข้าสู่ระบบ</button>
+    <button class="link-btn" onclick="showPage('register-page')">ยังไม่มีบัญชี? สมัครสมาชิก</button>
+  </div>
+
+  <!-- 2. หน้าสมัครสมาชิก -->
+  <div id="register-page" class="box hide">
+    <h2>สมัครสมาชิก</h2>
+
+    <label>ชื่อผู้ใช้</label>
+    <input type="text" id="reg-user" placeholder="อย่างน้อย 3 ตัวอักษร">
+
+    <label>อีเมล</label>
+    <input type="email" id="reg-email" placeholder="example@email.com">
+
+    <label>รหัสผ่าน</label>
+    <input type="password" id="reg-pass" placeholder="อย่างน้อย 6 ตัวอักษร">
+
+    <label>ยืนยันรหัสผ่าน</label>
+    <input type="password" id="reg-pass2" placeholder="กรอกรหัสผ่านอีกครั้ง">
+    <input type="checkbox" style="width: auto;" onclick="togglePass('reg-pass'); togglePass('reg-pass2')"> แสดงรหัสผ่าน
+
+    <button onclick="register()">ยืนยันการสมัคร</button>
+    <button class="link-btn" onclick="showPage('login-page')">← กลับไปหน้าเข้าสู่ระบบ</button>
+  </div>
+
+  <!-- 3. หน้าหลักหลังเข้าสู่ระบบ -->
+  <div id="home-page" class="box hide" style="text-align: center;">
+    <h2>ยินดีต้อนรับ! 🎉</h2>
+    <p>ชื่อผู้ใช้: <b id="show-username"></b></p>
+    <p>อีเมล: <span id="show-email"></span></p>
+    <p>คุณเข้าสู่ระบบเรียบร้อยแล้ว</p>
+    
+    <button onclick="logout()" style="background-color: #d92d4b;">ออกจากระบบ</button>
+  </div>
+
+<script>
+  // ฟังก์ชันสลับหน้าเว็บ (ซ่อนทุกหน้า แล้วเปิดเฉพาะหน้าที่เลือก)
+  function showPage(pageId) {
+    document.getElementById('login-page').classList.add('hide');
+    document.getElementById('register-page').classList.add('hide');
+    document.getElementById('home-page').classList.add('hide');
+
+    document.getElementById(pageId).classList.remove('hide');
+  }
+
+  // ฟังก์ชันติ๊กถูกเพื่อแสดง/ซ่อนรหัสผ่าน
+  function togglePass(inputId) {
+    var input = document.getElementById(inputId);
+    if (input.type === "password") {
+      input.type = "text";
+    } else {
+      input.type = "password";
+    }
+  }
+
+  // ฟังก์ชันสมัครสมาชิก
+  function register() {
+    var username = document.getElementById('reg-user').value;
+    var email = document.getElementById('reg-email').value;
+    var pass = document.getElementById('reg-pass').value;
+    var pass2 = document.getElementById('reg-pass2').value;
+
+    // เช็กข้อมูลเบื้องต้นด้วย if-else ธรรมดา
+    if (username == "" || email == "" || pass == "" || pass2 == "") {
+      alert("กรุณากรอกข้อมูลให้ครบทุกช่อง!");
+      return;
+    }
+    if (username.length < 3) {
+      alert("ชื่อผู้ใช้ต้องมีอย่างน้อย 3 ตัวอักษร");
+      return;
+    }
+    if (email.indexOf("@") == -1) {
+      alert("รูปแบบอีเมลไม่ถูกต้อง (ต้องมี @)");
+      return;
+    }
+    if (pass.length < 6) {
+      alert("รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร");
+      return;
+    }
+    if (pass != pass2) {
+      alert("รหัสผ่านทั้ง 2 ช่องไม่ตรงกัน!");
+      return;
+    }
+
+    // ดึงรายชื่อสมาชิกเก่าจาก localStorage (ถ้ายังไม่มีให้เป็น Array ว่าง)
+    var users = JSON.parse(localStorage.getItem('my_users')) || [];
+
+    // วนลูปเช็กว่าชื่อผู้ใช้หรืออีเมลซ้ำไหม
+    for (var i = 0; i < users.length; i++) {
+      if (users[i].username == username) {
+        alert("ชื่อผู้ใช้นี้มีคนใช้แล้ว!");
+        return;
+      }
+      if (users[i].email == email) {
+        alert("อีเมลนี้มีคนใช้แล้ว!");
+        return;
+      }
+    }
+
+    // บันทึกสมาชิกใหม่ลง Array แล้วเซฟกลับเข้า localStorage
+    var newUser = {
+      username: username,
+      email: email,
+      password: pass
+    };
+    users.push(newUser);
+    localStorage.setItem('my_users', JSON.stringify(users));
+
+    alert("สมัครสมาชิกสำเร็จ! กรุณาเข้าสู่ระบบ");
+
+    // ล้างค่าในช่องกรอก และสลับไปหน้า Login
+    document.getElementById('reg-user').value = "";
+    document.getElementById('reg-email').value = "";
+    document.getElementById('reg-pass').value = "";
+    document.getElementById('reg-pass2').value = "";
+    showPage('login-page');
+  }
+
+  // ฟังก์ชันเข้าสู่ระบบ
+  function login() {
+    var userInput = document.getElementById('login-user').value;
+    var passInput = document.getElementById('login-pass').value;
+
+    if (userInput == "" || passInput == "") {
+      alert("กรุณากรอกชื่อผู้ใช้และรหัสผ่าน!");
+      return;
+    }
+
+    var users = JSON.parse(localStorage.getItem('my_users')) || [];
+    var foundUser = null;
+
+    // วนลูปหาบัญชีที่ตรงกับชื่อผู้ใช้หรืออีเมล
+    for (var i = 0; i < users.length; i++) {
+      if (users[i].username == userInput || users[i].email == userInput) {
+        foundUser = users[i];
+        break;
+      }
+    }
+
+    if (foundUser == null) {
+      alert("ไม่พบบัญชีผู้ใช้นี้ในระบบ!");
+      return;
+    }
+
+    if (foundUser.password != passInput) {
+      alert("รหัสผ่านไม่ถูกต้อง!");
+      return;
+    }
+
+    // ถ้าผ่านหมด ให้จำค่าว่าล็อกอินแล้ว และเปิดหน้าหลัก
+    localStorage.setItem('current_user', JSON.stringify(foundUser));
+    alert("เข้าสู่ระบบสำเร็จ!");
+    
+    document.getElementById('login-user').value = "";
+    document.getElementById('login-pass').value = "";
+    openHome(foundUser);
+  }
+
+  // ฟังก์ชันเปิดหน้าหลักและแสดงชื่อ
+  function openHome(user) {
+    document.getElementById('show-username').innerText = user.username;
+    document.getElementById('show-email').innerText = user.email;
+    showPage('home-page');
+  }
+
+  // ฟังก์ชันออกจากระบบ
+  function logout() {
+    localStorage.removeItem('current_user');
+    alert("ออกจากระบบเรียบร้อยแล้ว");
+    showPage('login-page');
+  }
+
+  // เช็กตอนเปิดเว็บครั้งแรก ว่าเคยล็อกอินค้างไว้ไหม
+  var savedUser = JSON.parse(localStorage.getItem('current_user'));
+  if (savedUser != null) {
+    openHome(savedUser);
+  }
+</script>
+
+</body>
+</html>
